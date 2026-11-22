@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@!$";
 const TARGET = "LSRSP";
@@ -9,7 +9,33 @@ function randomChar() {
   return CHARS[Math.floor(Math.random() * CHARS.length)];
 }
 
+function subscribeReducedMotion(callback: () => void) {
+  const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getShouldSkipSnapshot() {
+  try {
+    const seen = sessionStorage.getItem("lsrsp_intro_seen") === "true";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return seen || reducedMotion;
+  } catch {
+    return false;
+  }
+}
+
+function getShouldSkipServerSnapshot() {
+  return false;
+}
+
 export default function LoadingScreen() {
+  const shouldSkip = useSyncExternalStore(
+    subscribeReducedMotion,
+    getShouldSkipSnapshot,
+    getShouldSkipServerSnapshot
+  );
+
   const [letters, setLetters] = useState<Array<{ char: string; locked: boolean }>>(
     () => TARGET.split("").map((char) => ({ char, locked: false }))
   );
@@ -18,11 +44,20 @@ export default function LoadingScreen() {
   const lockedCountRef = useRef(0);
 
   useEffect(() => {
+    if (shouldSkip) {
+      try {
+        sessionStorage.setItem("lsrsp_intro_seen", "true");
+      } catch {
+        // ignore storage errors
+      }
+      return;
+    }
+
     document.body.style.overflow = "hidden";
 
     // Scramble unlocked letters every 60ms
     const scramble = setInterval(() => {
-      setLetters(prev =>
+      setLetters((prev) =>
         prev.map((l, i) =>
           i < lockedCountRef.current ? l : { ...l, char: randomChar() }
         )
@@ -36,7 +71,7 @@ export default function LoadingScreen() {
     const locks = TARGET.split("").map((targetChar, i) =>
       setTimeout(() => {
         lockedCountRef.current = i + 1;
-        setLetters(prev => {
+        setLetters((prev) => {
           const next = [...prev];
           next[i] = { char: targetChar, locked: true };
           return next;
@@ -49,6 +84,11 @@ export default function LoadingScreen() {
     const hideTimer = setTimeout(() => {
       clearInterval(scramble);
       setHiding(true);
+      try {
+        sessionStorage.setItem("lsrsp_intro_seen", "true");
+      } catch {
+        // ignore storage errors
+      }
       setTimeout(() => {
         setHidden(true);
         document.body.style.overflow = "";
@@ -61,9 +101,9 @@ export default function LoadingScreen() {
       clearTimeout(hideTimer);
       document.body.style.overflow = "";
     };
-  }, []);
+  }, [shouldSkip]);
 
-  if (hidden) return null;
+  if (shouldSkip || hidden) return null;
 
   return (
     <div

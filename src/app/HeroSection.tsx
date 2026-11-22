@@ -12,7 +12,7 @@ export default function HeroSection() {
       <HeroCursor />
       <section
         id="hero-cursor-zone"
-        className="relative h-screen min-h-[100dvh] w-full flex items-center bg-transparent overflow-hidden cursor-none"
+        className="relative h-screen min-h-[100dvh] w-full flex items-center bg-transparent overflow-hidden [@media(hover:hover)_and_(pointer:fine)]:cursor-none"
         onClick={() => window.open("https://vimeo.com/1175696148", "_blank")}
       >
         {/* Parallax & Scrolling Fade Video Layer */}
@@ -25,7 +25,7 @@ export default function HeroSection() {
             {/* Left side: Main Title & Subtitle */}
             <div data-normal-cursor className="flex flex-col items-start font-primary uppercase pointer-events-auto w-full lg:w-3/5">
               <h1 className="text-white mix-blend-difference leading-[0.95] mb-4 sm:mb-6 text-[13vw] lg:text-[10vw]">
-                Hi, I'm losereasp
+                Hi, I&apos;m losereasp
               </h1>
               <div className="flex flex-col w-full">
                 <p className="font-mono text-white/80 text-base sm:text-lg md:text-2xl tracking-widest uppercase ml-1 md:ml-[6px] mb-4 sm:mb-6">

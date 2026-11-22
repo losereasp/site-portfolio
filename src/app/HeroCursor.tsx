@@ -8,10 +8,17 @@ export default function HeroCursor() {
   const [isOverInteractive, setIsOverInteractive] = useState(false);
 
   useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+
     const hero = document.getElementById("hero-cursor-zone");
     if (!hero) return;
 
-    let raf: number;
+    let rafId: number | null = null;
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
@@ -25,28 +32,51 @@ export default function HeroCursor() {
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate(${currentX}px, ${currentY}px) translate(-50%, -50%)`;
       }
-      raf = requestAnimationFrame(animate);
+      rafId = requestAnimationFrame(animate);
     };
-    raf = requestAnimationFrame(animate);
+
+    const startRaf = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
+    const stopRaf = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
 
     const onMove = (e: MouseEvent) => {
       targetX = e.clientX;
       targetY = e.clientY;
 
-      // Проверяем — навелись ли мы на интерактивный элемент (data-normal-cursor)
       const target = e.target as Element;
       const isInteractive = !!target.closest("[data-normal-cursor]");
       setIsOverInteractive(isInteractive);
 
-      // Переключаем курсор на секции
       hero.style.cursor = isInteractive ? "auto" : "none";
+      startRaf();
     };
 
-    const onEnter = () => setVisible(true);
+    const onEnter = (e: MouseEvent) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      currentX = e.clientX;
+      currentY = e.clientY;
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate(${currentX}px, ${currentY}px) translate(-50%, -50%)`;
+      }
+      setVisible(true);
+      startRaf();
+    };
+
     const onLeave = () => {
       setVisible(false);
       setIsOverInteractive(false);
-      hero.style.cursor = "none";
+      hero.style.cursor = "";
+      stopRaf();
     };
 
     hero.addEventListener("mousemove", onMove);
@@ -54,7 +84,7 @@ export default function HeroCursor() {
     hero.addEventListener("mouseleave", onLeave);
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopRaf();
       hero.removeEventListener("mousemove", onMove);
       hero.removeEventListener("mouseenter", onEnter);
       hero.removeEventListener("mouseleave", onLeave);
@@ -72,7 +102,7 @@ export default function HeroCursor() {
     >
       <div className="flex items-center gap-3 bg-[#FF5F1F] text-white font-mono font-bold text-sm tracking-widest uppercase px-6 py-3 rounded-full whitespace-nowrap shadow-[0_0_40px_rgba(255,95,31,0.5)]">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <polygon points="5,3 19,12 5,21"/>
+          <polygon points="5,3 19,12 5,21" />
         </svg>
         PLAY REEL
       </div>

@@ -16,7 +16,6 @@
 @theme inline {
   /* Fonts */
   --font-primary: Impact, "Arial Black", "Arial Bold", sans-serif;
-  --font-serif:   var(--font-playfair);
   --font-mono:    var(--font-jetbrains-mono);
 
   /* Colors — exposed as Tailwind utilities: bg-bg, text-fg, bg-accent, etc. */

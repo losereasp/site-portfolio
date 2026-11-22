@@ -1,4 +1,51 @@
-export const PROJECTS_DATA = {
+export interface Project {
+  title: string;
+  category: string;
+  categoryEn: string;
+  categoryRu: string;
+  thematicHeader?: string;
+  thematicHeaderEn?: string;
+  thematicHeaderRu?: string;
+  description: string;
+  descriptionEn: string;
+  descriptionRu: string;
+  software: string[];
+  heroImage: string;
+  hoverVideo?: string;
+  showcaseVideo?: string;
+  breakdownVideo?: string;
+  beforeImage?: string;
+  afterImage?: string;
+  beforeVideo?: string;
+  afterVideo?: string;
+  modelPath?: string;
+  youtubeId?: string;
+  storyboardImage?: string;
+  styleframes?: string[];
+  assets: string[];
+}
+
+export const PROJECT_ORDER = [
+  "echoes-of-kalyazin",
+  "last-mechanic",
+  "frost-core",
+  "the-visit",
+  "rampage-rally",
+  "stanley-bottle",
+] as const;
+
+export type ProjectSlug = (typeof PROJECT_ORDER)[number];
+
+export const PROJECT_METADATA: Record<ProjectSlug, { index: string; year: string }> = {
+  "echoes-of-kalyazin": { index: "01", year: "2026" },
+  "last-mechanic": { index: "02", year: "2026" },
+  "frost-core": { index: "03", year: "2026" },
+  "the-visit": { index: "04", year: "2026" },
+  "rampage-rally": { index: "05", year: "2025" },
+  "stanley-bottle": { index: "06", year: "2024" },
+};
+
+export const PROJECTS_DATA: Record<ProjectSlug, Project> = {
   "echoes-of-kalyazin": {
     title: "ECHOES OF KALYAZIN",
     category: "ENVIRONMENT ART",
@@ -119,9 +166,9 @@ export const PROJECTS_DATA = {
     heroImage: "/stanley_hero.webp",
     hoverVideo: "/stanley_bottle_showcase.mp4",
     assets: [
-      "/breakdown/3.gif",
+      "/breakdown/3.mp4",
       "/breakdown/4.png",
-      "/breakdown/scene_1_collect.gif",
+      "/breakdown/scene_1_collect.mp4",
       "/breakdown/scene_2_collect+.mp4",
       "/breakdown/scene_2_collect.mp4",
       "/breakdown/scene_4_collect.mp4",

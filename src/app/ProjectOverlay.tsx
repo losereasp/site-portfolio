@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
+import React, { useEffect, useRef, useState, useLayoutEffect, useCallback } from "react";
 import gsap from "gsap";
 import BeforeAfterSlider from "./BeforeAfterSlider";
 import BeforeAfterVideoSlider from "./BeforeAfterVideoSlider";
@@ -8,6 +8,7 @@ import Magnetic from "./Magnetic";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useLanguage } from "./context/LanguageContext";
+import { PROJECT_ORDER, PROJECTS_DATA, type Project, type ProjectSlug } from "./data/projects";
 
 // Dynamically load the heavy 3D viewer only when the overlay opens
 const AssetViewer = dynamic(() => import("./AssetViewer"), { 
@@ -25,45 +26,10 @@ const AssetViewer = dynamic(() => import("./AssetViewer"), {
 interface ProjectOverlayProps {
   isOpen: boolean;
   onClose: () => void;
-  project: {
-    title: string;
-    description: string;
-    descriptionEn?: string;
-    descriptionRu?: string;
-    software: string[];
-    heroImage: string;
-    beforeImage?: string;
-    afterImage?: string;
-    beforeVideo?: string;
-    afterVideo?: string;
-    assets: string[];
-    hoverVideo?: string;
-    showcaseVideo?: string;
-    breakdownVideo?: string;
-    modelPath?: string;
-    styleframes?: string[];
-    storyboardImage?: string;
-    thematicHeader?: string;
-    thematicHeaderEn?: string;
-    thematicHeaderRu?: string;
-    category?: string;
-    categoryEn?: string;
-    categoryRu?: string;
-    youtubeId?: string;
-  };
+  project: Project;
   onSelectProject?: (id: string) => void;
   currentProjectId?: string;
 }
-
-const PROJECT_ORDER = ["echoes-of-kalyazin", "last-mechanic", "frost-core", "rampage-rally", "the-visit", "stanley-bottle"];
-const PROJECT_TITLES: Record<string, string> = {
-  "echoes-of-kalyazin": "ECHOES OF KALYAZIN",
-  "last-mechanic": "THE LAST MECHANIC",
-  "frost-core": "FROST CORE",
-  "rampage-rally": "RAMPAGE RALLY",
-  "the-visit": "THE VISIT",
-  "stanley-bottle": "STANLEY BOTTLE",
-};
 
 export default function ProjectOverlay({ 
   isOpen, 
@@ -77,6 +43,10 @@ export default function ProjectOverlay({
   const backdropRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const videoPlayerRef = useRef<HTMLVideoElement>(null);
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  if (isOpen && !shouldRender) {
+    setShouldRender(true);
+  }
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [volume, setVolume] = useState(0.5);
@@ -86,9 +56,9 @@ export default function ProjectOverlay({
   const assetRefs = useRef<(HTMLDivElement | null)[]>([]);
   const prevRects = useRef<Map<number, DOMRect>>(new Map());
 
-  const getIndex = () => {
+  const getIndex = useCallback(() => {
     if (currentProjectId) {
-      const idx = PROJECT_ORDER.indexOf(currentProjectId);
+      const idx = PROJECT_ORDER.indexOf(currentProjectId as ProjectSlug);
       if (idx !== -1) return idx;
     }
     const titleLower = project.title.toLowerCase();
@@ -99,15 +69,15 @@ export default function ProjectOverlay({
     if (titleLower.includes("visit")) return PROJECT_ORDER.indexOf("the-visit");
     if (titleLower.includes("stanley")) return PROJECT_ORDER.indexOf("stanley-bottle");
     return 0;
-  };
+  }, [currentProjectId, project.title]);
 
   const currentIndex = getIndex();
   const prevIndex = (currentIndex - 1 + PROJECT_ORDER.length) % PROJECT_ORDER.length;
   const nextIndex = (currentIndex + 1) % PROJECT_ORDER.length;
   const prevId = PROJECT_ORDER[prevIndex];
   const nextId = PROJECT_ORDER[nextIndex];
-  const prevTitle = PROJECT_TITLES[prevId] || prevId.toUpperCase();
-  const nextTitle = PROJECT_TITLES[nextId] || nextId.toUpperCase();
+  const prevTitle = PROJECTS_DATA[prevId].title;
+  const nextTitle = PROJECTS_DATA[nextId].title;
 
   const localizedCategory = lang === "ru" ? (project.categoryRu || project.category) : (project.categoryEn || project.category);
   const localizedThematicHeader = lang === "ru" ? (project.thematicHeaderRu || project.thematicHeader) : (project.thematicHeaderEn || project.thematicHeader);
@@ -211,7 +181,7 @@ export default function ProjectOverlay({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, activeLightbox, currentProjectId, isPlaying, isMuted, onSelectProject, onClose, project]);
+  }, [isOpen, activeLightbox, isPlaying, isMuted, onSelectProject, onClose, getIndex]);
 
   const handleAssetClick = (i: number) => {
     // 1. Capture "First" state for all items
@@ -263,6 +233,7 @@ export default function ProjectOverlay({
         onComplete: () => {
           gsap.set(overlayRef.current, { visibility: "hidden" });
           document.body.style.overflow = "auto";
+          setShouldRender(false);
         },
       });
     }
@@ -305,7 +276,7 @@ export default function ProjectOverlay({
     }
   };
 
-  if (!isOpen && !overlayRef.current) return null;
+  if (!isOpen && !shouldRender) return null;
 
   return (
     <div 
@@ -517,7 +488,7 @@ export default function ProjectOverlay({
             {/* Left Info HUD */}
             <div className="absolute bottom-6 left-6 md:bottom-10 md:left-10 flex flex-col gap-1 pointer-events-none">
               <p className="font-mono text-[8px] md:text-[10px] text-white/40 uppercase tracking-widest italic">Full HD Output</p>
-              <p className="font-primary text-xl md:text-3xl text-white uppercase tracking-normal">{project.title} // Cinematic</p>
+              <p className="font-primary text-xl md:text-3xl text-white uppercase tracking-normal">{project.title} {"//"} Cinematic</p>
             </div>
           </div>
         </section>
@@ -869,7 +840,7 @@ export default function ProjectOverlay({
                              asset.includes('detail_4') ? 'Unreal Engine Viewport' : 
                              asset.includes('detail_1') ? 'After Effects Compositing' : 
                              asset.includes('detail_2') ? 'Substance Painter Texturing' : 
-                             asset.includes('3.gif') ? 'Material macro look-dev loop' :
+                             asset.includes('3.mp4') ? 'Material macro look-dev loop' :
                              asset.includes('4.png') ? 'Studio lighting styleframe' :
                              asset.includes('scene_1_collect') ? 'Scene assembly loop' :
                              asset.includes('scene_2_collect+') ? 'Motion & camera layout' :

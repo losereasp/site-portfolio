@@ -128,7 +128,7 @@ export default function AssetBrowserMockup() {
     return MOCK_ASSETS.filter((asset) => {
       // Software match
       const matchSoftware =
-        selectedSoftware === "ALL" || asset.softwares.includes(selectedSoftware as any);
+        selectedSoftware === "ALL" || asset.softwares.includes(selectedSoftware);
       
       // Category match
       const matchCategory =

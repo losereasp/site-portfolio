@@ -20,15 +20,11 @@ export default function ScrollMarquee({
   children,
   direction = 1,
   className = "",
-  speed = 1
 }: ScrollMarqueeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Multiplier for speed. Higher = more movement per scroll pixel.
-    const scrollModifier = 300 * speed;
-
     const ctx = gsap.context(() => {
       // We animate the inner wrapper from 0 to -50% of its width.
       // Since children are duplicated, -50% is a perfect loop point.
@@ -45,7 +41,7 @@ export default function ScrollMarquee({
     }, containerRef);
 
     return () => ctx.revert();
-  }, [direction, speed]);
+  }, [direction]);
 
   return (
     <div ref={containerRef} className={`marquee-container w-full overflow-hidden whitespace-nowrap py-12 md:py-20 border-b border-black/5 ${className}`}>

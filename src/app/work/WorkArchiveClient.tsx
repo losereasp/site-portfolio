@@ -9,21 +9,16 @@ import ViewCursor from "../ViewCursor";
 import ScrollToTop from "../ScrollToTop";
 import ProjectOverlay from "../ProjectOverlay";
 import Magnetic from "../Magnetic";
-import { PROJECTS_DATA } from "../data/projects";
+import {
+  PROJECTS_DATA,
+  PROJECT_ORDER,
+  PROJECT_METADATA,
+  type Project,
+  type ProjectSlug,
+} from "../data/projects";
 import { useLanguage } from "../context/LanguageContext";
 
-// Full archive order
-const ALL_IDS = ["echoes-of-kalyazin", "last-mechanic", "frost-core", "the-visit", "rampage-rally", "stanley-bottle"];
-
-// Technical metadata for the archive view
-const PROJECT_METADATA: Record<string, { year: string; index: string }> = {
-  "echoes-of-kalyazin": { index: "01", year: "2026" },
-  "last-mechanic": { index: "02", year: "2026" },
-  "frost-core": { index: "03", year: "2026" },
-  "the-visit": { index: "04", year: "2026" },
-  "rampage-rally": { index: "05", year: "2025" },
-  "stanley-bottle": { index: "06", year: "2024" },
-};
+const isProjectSlug = (id: string): id is ProjectSlug => id in PROJECTS_DATA;
 
 interface WorkArchiveClientProps {
   initialProjectSlug?: string;
@@ -32,35 +27,31 @@ interface WorkArchiveClientProps {
 export default function WorkArchiveClient({ initialProjectSlug }: WorkArchiveClientProps) {
   const { t, lang } = useLanguage();
 
-  const initialData = initialProjectSlug && initialProjectSlug in PROJECTS_DATA
-    ? (PROJECTS_DATA as any)[initialProjectSlug]
+  const initialData = initialProjectSlug && isProjectSlug(initialProjectSlug)
+    ? PROJECTS_DATA[initialProjectSlug]
     : null;
 
-  const [selectedProject, setSelectedProject] = useState<any>(initialData);
-  const [activeData, setActiveData] = useState<any>(initialData);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [displayProject, setDisplayProject] = useState<any>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(initialData);
+  const [activeData, setActiveData] = useState<Project | null>(initialData);
+  const [hoveredId, setHoveredId] = useState<ProjectSlug | null>(null);
+  const [displayProject, setDisplayProject] = useState<Project | null>(null);
 
   const previewRef = useRef<HTMLDivElement>(null);
 
-  // Sync displayProject with hoveredId with delay on cleanup to cover exit animation
+  // Clear displayProject after exit animation completes when hover ends
   useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
-    if (hoveredId) {
-      setDisplayProject(PROJECTS_DATA[hoveredId as keyof typeof PROJECTS_DATA]);
-    } else {
-      timeoutId = setTimeout(() => {
-        setDisplayProject(null);
-      }, 300); // matches the GSAP exit duration
-    }
+    if (hoveredId) return;
+    const timeoutId = setTimeout(() => {
+      setDisplayProject(null);
+    }, 300); // matches the GSAP exit duration
     return () => {
       clearTimeout(timeoutId);
     };
   }, [hoveredId]);
 
   const openProject = (id: string, updateHistory = true) => {
-    const data = (PROJECTS_DATA as any)[id];
-    if (!data) return;
+    if (!isProjectSlug(id)) return;
+    const data = PROJECTS_DATA[id];
     setActiveData(data);
     setSelectedProject(data);
     if (updateHistory && typeof window !== "undefined") {
@@ -69,8 +60,8 @@ export default function WorkArchiveClient({ initialProjectSlug }: WorkArchiveCli
   };
 
   const switchProject = (id: string) => {
-    const data = (PROJECTS_DATA as any)[id];
-    if (!data) return;
+    if (!isProjectSlug(id)) return;
+    const data = PROJECTS_DATA[id];
     setActiveData(data);
     setSelectedProject(data);
     if (typeof window !== "undefined") {
@@ -192,7 +183,7 @@ export default function WorkArchiveClient({ initialProjectSlug }: WorkArchiveCli
               {t.work.title}
             </h1>
             <p className="font-mono text-[10px] md:text-xs tracking-[0.3em] uppercase text-black/30 mt-4 animate-header-item opacity-0">
-              {ALL_IDS.length} {t.work.entriesIndexed} // {new Date().getFullYear()}
+              {PROJECT_ORDER.length} {t.work.entriesIndexed} {"//"} {new Date().getFullYear()}
             </p>
           </div>
           <Magnetic>
@@ -224,8 +215,8 @@ export default function WorkArchiveClient({ initialProjectSlug }: WorkArchiveCli
 
           {/* Table Body */}
           <div className="flex flex-col">
-            {ALL_IDS.map((id) => {
-              const project = PROJECTS_DATA[id as keyof typeof PROJECTS_DATA];
+            {PROJECT_ORDER.map((id) => {
+              const project = PROJECTS_DATA[id];
               const meta = PROJECT_METADATA[id];
               return (
                 <Link
@@ -237,7 +228,10 @@ export default function WorkArchiveClient({ initialProjectSlug }: WorkArchiveCli
                       openProject(id);
                     }
                   }}
-                  onMouseEnter={() => setHoveredId(id)}
+                  onMouseEnter={() => {
+                    setHoveredId(id);
+                    setDisplayProject(PROJECTS_DATA[id]);
+                  }}
                   onMouseLeave={() => setHoveredId(null)}
                   className="animate-row opacity-0 group flex items-center border-b border-black/10 py-8 cursor-pointer transition-all duration-300 hover:bg-[#FF5F1F]/5 select-none"
                 >
@@ -285,8 +279,8 @@ export default function WorkArchiveClient({ initialProjectSlug }: WorkArchiveCli
 
         {/* Mobile Layout (stacked view for small screens) */}
         <div className="flex md:hidden flex-col gap-6 w-full animate-row opacity-0">
-          {ALL_IDS.map((id) => {
-            const project = PROJECTS_DATA[id as keyof typeof PROJECTS_DATA];
+          {PROJECT_ORDER.map((id) => {
+            const project = PROJECTS_DATA[id];
             const meta = PROJECT_METADATA[id];
             return (
               <Link
@@ -366,9 +360,9 @@ export default function WorkArchiveClient({ initialProjectSlug }: WorkArchiveCli
       <ProjectOverlay
         isOpen={!!selectedProject}
         onClose={() => closeProject(true)}
-        project={selectedProject || activeData || PROJECTS_DATA[ALL_IDS[0] as keyof typeof PROJECTS_DATA]}
+        project={selectedProject || activeData || PROJECTS_DATA[PROJECT_ORDER[0]]}
         onSelectProject={switchProject}
-        currentProjectId={selectedProject ? Object.keys(PROJECTS_DATA).find(key => (PROJECTS_DATA as any)[key] === selectedProject) : undefined}
+        currentProjectId={selectedProject ? PROJECT_ORDER.find(key => PROJECTS_DATA[key] === selectedProject) : undefined}
       />
     </main>
   );

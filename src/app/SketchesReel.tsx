@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect, type MouseEvent } from "react";
+import { useRef, useState, useEffect, useCallback, type MouseEvent } from "react";
 
 export interface SketchItem {
   id: string;
@@ -29,7 +29,7 @@ export default function SketchesReel({ sketches, onOpenSketch }: SketchesReelPro
   const [isHovered, setIsHovered] = useState(false);
   const [clientPos, setClientPos] = useState({ x: 0, y: 0 });
 
-  const updateProgress = () => {
+  const updateProgress = useCallback(() => {
     const track = trackRef.current;
     if (!track) return;
     const maxScroll = track.scrollWidth - track.clientWidth;
@@ -42,15 +42,14 @@ export default function SketchesReel({ sketches, onOpenSketch }: SketchesReelPro
     setScrollProgress(ratio);
     const idx = Math.min(sketches.length, Math.max(1, Math.round(ratio * (sketches.length - 1)) + 1));
     setCurrentIndex(idx);
-  };
+  }, [sketches.length]);
 
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
     track.addEventListener("scroll", updateProgress, { passive: true });
-    updateProgress();
     return () => track.removeEventListener("scroll", updateProgress);
-  }, [sketches.length]);
+  }, [updateProgress]);
 
   const scrollByAmount = (direction: "left" | "right") => {
     if (!trackRef.current) return;

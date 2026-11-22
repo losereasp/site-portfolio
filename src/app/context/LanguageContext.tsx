@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 import { translations, Language, Translations } from "../i18n/translations";
 
 interface LanguageContextType {
@@ -12,23 +12,40 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+const listeners = new Set<() => void>();
+
+function subscribe(callback: () => void) {
+  listeners.add(callback);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === "portfolio_lang") callback();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getSnapshot(): Language {
+  const saved = localStorage.getItem("portfolio_lang");
+  return saved === "ru" ? "ru" : "en";
+}
+
+function getServerSnapshot(): Language {
+  return "en";
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Language>("en");
+  const lang = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("portfolio_lang") as Language;
-    if (savedLang === "en" || savedLang === "ru") {
-      setLangState(savedLang);
-      document.documentElement.lang = savedLang;
-    } else {
-      document.documentElement.lang = "en";
-    }
-  }, []);
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const setLang = (newLang: Language) => {
-    setLangState(newLang);
     localStorage.setItem("portfolio_lang", newLang);
     document.documentElement.lang = newLang;
+    listeners.forEach((cb) => cb());
   };
 
   const toggleLang = () => {

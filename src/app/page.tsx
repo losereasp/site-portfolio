@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, type MouseEvent } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import MainNavbar from "./MainNavbar";
 import Footer from "./Footer";
@@ -12,7 +12,7 @@ import ScrollMarquee from "./ScrollMarquee";
 import ProjectOverlay from "./ProjectOverlay";
 import ProjectCard from "./ProjectCard";
 import Magnetic from "./Magnetic";
-import { PROJECTS_DATA } from "./data/projects";
+import { PROJECTS_DATA, PROJECT_ORDER, type Project, type ProjectSlug } from "./data/projects";
 import SketchesReel, { type SketchItem } from "./SketchesReel";
 import { useLanguage } from "./context/LanguageContext";
 
@@ -106,14 +106,16 @@ const SKETCHES = [
   { id: "trans_cube",   video: "/sketches_trans_cube.mp4",  label: "C4D // TRANS CUBE",              aspect: 4 / 5,   poster: "/sketches_trans_cube_poster.png" },
 ];
 
+const isProjectSlug = (id: string): id is ProjectSlug => id in PROJECTS_DATA;
+
 export default function Home() {
   const { t } = useLanguage();
-  const [selectedProject, setSelectedProject] = useState<any>(null);
-  const [activeData, setActiveData] = useState<any>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [activeData, setActiveData] = useState<Project | null>(null);
   const [openSketch, setOpenSketch] = useState<SketchItem | null>(null);
   const openProject = (id: string, updateHistory = true) => {
-    const data = (PROJECTS_DATA as any)[id];
-    if (!data) return;
+    if (!isProjectSlug(id)) return;
+    const data = PROJECTS_DATA[id];
     setActiveData(data);
     setSelectedProject(data);
     if (updateHistory && typeof window !== "undefined") {
@@ -122,8 +124,8 @@ export default function Home() {
   };
 
   const switchProject = (id: string) => {
-    const data = (PROJECTS_DATA as any)[id];
-    if (!data) return;
+    if (!isProjectSlug(id)) return;
+    const data = PROJECTS_DATA[id];
     setActiveData(data);
     setSelectedProject(data);
     if (typeof window !== "undefined") {
@@ -275,7 +277,7 @@ export default function Home() {
         onClose={() => closeProject(true)}
         project={selectedProject || activeData || PROJECTS_DATA["echoes-of-kalyazin"]}
         onSelectProject={switchProject}
-        currentProjectId={selectedProject ? Object.keys(PROJECTS_DATA).find(key => (PROJECTS_DATA as any)[key] === selectedProject) : undefined}
+        currentProjectId={selectedProject ? PROJECT_ORDER.find(key => PROJECTS_DATA[key] === selectedProject) : undefined}
       />
     </main>
   );

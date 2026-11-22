@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useLayoutEffect, useState, useEffect, memo } from "react";
+import React, { Suspense, useLayoutEffect, useSyncExternalStore, memo } from "react";
 import { Canvas } from "@react-three/fiber";
 import {
   OrbitControls,
@@ -11,8 +11,10 @@ import {
 } from "@react-three/drei";
 import { EffectComposer, Bloom, N8AO, Vignette } from "@react-three/postprocessing";
 
-import * as THREE from "three";
+import { Mesh, MeshStandardMaterial } from "three";
 import * as BufferGeometryUtils from "three/examples/jsm/utils/BufferGeometryUtils.js";
+
+const emptySubscribe = () => () => {};
 
 interface AssetViewerProps {
   modelPath: string;
@@ -22,15 +24,15 @@ function Model({ url }: { url: string }) {
   const { scene } = useGLTF(url);
 
   useLayoutEffect(() => {
-    scene.traverse((obj: any) => {
-      if (obj.isMesh) {
+    scene.traverse((obj) => {
+      if (obj instanceof Mesh) {
         if (obj.geometry) {
           obj.geometry = BufferGeometryUtils.mergeVertices(obj.geometry);
           obj.geometry.computeVertexNormals();
         }
         obj.castShadow = true;
         obj.receiveShadow = true;
-        if (obj.material) {
+        if (obj.material instanceof MeshStandardMaterial) {
           obj.material.metalness = 0;
           obj.material.roughness = 0.85;
           obj.material.color.set("#e2e2e2"); 
@@ -57,12 +59,11 @@ function Loader() {
 // 1. We wrap the entire component in React.memo
 // This prevents re-renders when the parent (ProjectOverlay) state changes (like sound/volume)
 const AssetViewer = memo(function AssetViewer({ modelPath }: AssetViewerProps) {
-  const [hasMounted, setHasMounted] = useState(false);
-
-  useEffect(() => {
-    setHasMounted(true);
-    return () => setHasMounted(false);
-  }, []);
+  const hasMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   return (
     <div

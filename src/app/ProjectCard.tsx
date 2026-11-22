@@ -3,10 +3,11 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { useLanguage } from "./context/LanguageContext";
+import type { Project } from "./data/projects";
 
 interface ProjectCardProps {
   id: string;
-  data: any;
+  data: Project;
   onClick: (id: string) => void;
   className?: string;
   isFeatured?: boolean;

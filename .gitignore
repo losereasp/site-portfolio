@@ -44,6 +44,7 @@ next-env.d.ts
 # open design & claude tools
 .claude/
 .od-skills/
+.vscode/
 
 # design-sync (claude.ai/design) — staged scripts, build output, machine state
 .ds-sync/

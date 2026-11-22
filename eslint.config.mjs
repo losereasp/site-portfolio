@@ -12,6 +12,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Agent tooling & design-sync scaffolding:
+    ".agents/**",
+    ".claude/**",
+    ".design-sync/**",
+    ".ds-sync/**",
+    ".od-skills/**",
+    "ds-bundle/**",
   ]),
 ]);
 

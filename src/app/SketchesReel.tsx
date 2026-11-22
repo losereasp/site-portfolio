@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback, type MouseEvent } from "react";
+import { useRef, useState, useEffect, useCallback, useSyncExternalStore, type MouseEvent } from "react";
 
 export interface SketchItem {
   id: string;
@@ -18,8 +18,24 @@ interface SketchesReelProps {
   onOpenSketch: (sketch: SketchItem) => void;
 }
 
+function subscribeFinePointer(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const mql = window.matchMedia("(hover: hover) and (pointer: fine)");
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getFinePointerSnapshot() {
+  return typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+
+function getFinePointerServerSnapshot() {
+  return false;
+}
+
 export default function SketchesReel({ sketches, onOpenSketch }: SketchesReelProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const cursorRef = useRef<HTMLDivElement>(null);
   const hasDraggedRef = useRef(false);
   const [currentIndex, setCurrentIndex] = useState(1);
   const [scrollProgress, setScrollProgress] = useState(0); // 0 to 1
@@ -27,7 +43,12 @@ export default function SketchesReel({ sketches, onOpenSketch }: SketchesReelPro
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const [clientPos, setClientPos] = useState({ x: 0, y: 0 });
+
+  const isFinePointer = useSyncExternalStore(
+    subscribeFinePointer,
+    getFinePointerSnapshot,
+    getFinePointerServerSnapshot
+  );
 
   const updateProgress = useCallback(() => {
     const track = trackRef.current;
@@ -72,6 +93,13 @@ export default function SketchesReel({ sketches, onOpenSketch }: SketchesReelPro
     setIsMouseDown(false);
   };
 
+  const handleMouseEnter = (e: MouseEvent<HTMLDivElement>) => {
+    setIsHovered(true);
+    if (cursorRef.current) {
+      cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+    }
+  };
+
   const handleMouseLeave = () => {
     setIsMouseDown(false);
     setIsHovered(false);
@@ -79,15 +107,12 @@ export default function SketchesReel({ sketches, onOpenSketch }: SketchesReelPro
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const track = trackRef.current;
-    if (!track) return;
-
-    // Track viewport coordinates for floating drag cursor badge
-    setClientPos({
-      x: e.clientX,
-      y: e.clientY,
-    });
+    if (cursorRef.current) {
+      cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+    }
 
     if (!isMouseDown) return;
+    if (!track) return;
 
     const x = e.pageX - track.offsetLeft;
     const walk = (x - startX) * 1.5;
@@ -103,19 +128,19 @@ export default function SketchesReel({ sketches, onOpenSketch }: SketchesReelPro
   return (
     <div className="w-full flex flex-col gap-4 relative">
       {/* Fixed Viewport Drag Cursor Badge */}
-      {isHovered && (
+      {isFinePointer && (
         <div
-          className="pointer-events-none fixed z-[350] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-150 hidden md:block"
+          ref={cursorRef}
+          className="pointer-events-none fixed top-0 left-0 z-[350] transition-opacity duration-150"
           style={{
-            left: `${clientPos.x}px`,
-            top: `${clientPos.y}px`,
             opacity: isHovered ? 1 : 0,
+            transform: "translate3d(-9999px, -9999px, 0) translate(-50%, -50%)",
           }}
         >
-          <div className="px-3 py-1.5 bg-black/85 backdrop-blur-md border border-[#FF5F1F]/50 shadow-[0_0_20px_rgba(255,95,31,0.2)] text-white font-mono text-[9px] tracking-[0.25em] uppercase flex items-center gap-1.5 rounded-full">
-            <span className="text-[#FF5F1F] font-bold">‹</span>
-            <span>{isMouseDown ? "HOLD & DRAG" : "DRAG REEL"}</span>
-            <span className="text-[#FF5F1F] font-bold">›</span>
+          <div className="bg-[#FF5F1F] text-white font-mono text-[10px] font-bold tracking-[0.25em] uppercase px-4 py-2 rounded-sm whitespace-nowrap flex items-center gap-1.5">
+            <span>‹</span>
+            <span>{isMouseDown ? "HOLD" : "DRAG"}</span>
+            <span>›</span>
           </div>
         </div>
       )}
@@ -124,11 +149,11 @@ export default function SketchesReel({ sketches, onOpenSketch }: SketchesReelPro
       <div
         ref={trackRef}
         onMouseDown={handleMouseDown}
-        onMouseEnter={() => setIsHovered(true)}
+        onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onMouseUp={handleMouseUp}
         onMouseMove={handleMouseMove}
-        className="w-full overflow-x-auto no-scrollbar flex gap-4 md:gap-6 px-[18px] select-none md:cursor-none cursor-grab"
+        className="w-full overflow-x-auto no-scrollbar flex gap-4 md:gap-6 px-[18px] select-none [@media(hover:hover)_and_(pointer:fine)]:cursor-none cursor-grab"
         style={{ scrollBehavior: isMouseDown ? "auto" : "smooth" }}
       >
         {sketches.map((sketch) => (
@@ -206,7 +231,7 @@ function ReelCard({ sketch, onOpen }: { sketch: SketchItem; onOpen: () => void }
       onClick={onOpen}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className="group relative overflow-hidden bg-black rounded-sm shrink-0 md:cursor-none cursor-pointer h-[280px] md:h-[400px] transition-transform duration-300 hover:scale-[1.01]"
+      className="group relative overflow-hidden bg-black rounded-sm shrink-0 [@media(hover:hover)_and_(pointer:fine)]:cursor-none cursor-pointer h-[280px] md:h-[400px] transition-transform duration-300 hover:scale-[1.01]"
       style={{ aspectRatio: sketch.aspect }}
     >
       {sketch.isImage ? (
@@ -237,10 +262,13 @@ function ReelCard({ sketch, onOpen }: { sketch: SketchItem; onOpen: () => void }
         </div>
       </div>
 
+      {/* Permanent subtle bottom scrim */}
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none z-[5]" />
+
       {/* Label */}
       <div className="absolute bottom-4 left-4 z-10">
-        <p className="font-mono text-[9px] md:text-[10px] tracking-[0.35em] uppercase text-white/50 group-hover:text-white/90 transition-colors duration-300">
-          <span className="text-[#FF5F1F]/60 group-hover:text-[#FF5F1F] transition-colors duration-300 mr-1.5">⬡</span>
+        <p className="font-mono text-[9px] md:text-[10px] tracking-[0.35em] uppercase text-white/75 group-hover:text-white/95 transition-colors duration-300">
+          <span className="text-[#FF5F1F]/70 group-hover:text-[#FF5F1F] transition-colors duration-300 mr-1.5">⬡</span>
           {sketch.label}
         </p>
       </div>

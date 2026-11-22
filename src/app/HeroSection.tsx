@@ -13,13 +13,20 @@ export default function HeroSection() {
       <section
         id="hero-cursor-zone"
         className="relative h-screen min-h-[100dvh] w-full flex items-center bg-transparent overflow-hidden [@media(hover:hover)_and_(pointer:fine)]:cursor-none"
-        onClick={() => window.open("https://vimeo.com/1175696148", "_blank")}
+        onClick={() => {
+          if (
+            typeof window !== "undefined" &&
+            window.matchMedia("(hover: hover) and (pointer: fine)").matches
+          ) {
+            window.open("https://vimeo.com/1175696148", "_blank");
+          }
+        }}
       >
         {/* Parallax & Scrolling Fade Video Layer */}
         <HeroVideo />
 
         {/* Text overlays */}
-        <div className="relative z-10 w-full h-full px-6 sm:px-8 md:px-16 pb-16 sm:pb-16 md:pb-24 flex flex-col justify-end">
+        <div className="relative z-10 w-full h-full px-6 sm:px-8 md:px-16 pb-24 sm:pb-24 md:pb-28 flex flex-col justify-end">
           <div className="flex flex-col lg:flex-row justify-between items-end w-full gap-6 sm:gap-8 lg:gap-8 pointer-events-none">
             
             {/* Left side: Main Title & Subtitle */}
@@ -28,9 +35,23 @@ export default function HeroSection() {
                 Hi, I&apos;m losereasp
               </h1>
               <div className="flex flex-col w-full">
-                <p className="font-mono text-white/80 text-base sm:text-lg md:text-2xl tracking-widest uppercase ml-1 md:ml-[6px] mb-4 sm:mb-6">
-                  {t.footer.jobTitle}
-                </p>
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+                  <p className="font-mono text-white/80 text-base sm:text-lg md:text-2xl tracking-widest uppercase ml-1 md:ml-[6px]">
+                    {t.footer.jobTitle}
+                  </p>
+                  <a
+                    data-normal-cursor
+                    href="https://vimeo.com/1175696148"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="[@media(hover:hover)_and_(pointer:fine)]:hidden inline-flex items-center gap-2 px-3 py-1.5 bg-[#FF5F1F] hover:bg-[#e04e14] text-white font-mono text-[10px] sm:text-xs font-bold tracking-[0.25em] uppercase rounded-sm transition-colors duration-200 cursor-pointer"
+                    aria-label={`${t.nav.reel} showreel`}
+                  >
+                    <span className="text-[9px]">▶</span>
+                    <span>{t.nav.reel}</span>
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -121,7 +142,9 @@ export default function HeroSection() {
             <span className="font-mono text-[9px] sm:text-[10px] md:text-sm uppercase tracking-[0.2em] sm:tracking-[0.3em] md:tracking-[0.4em] text-white/50 group-hover:text-[#FF5F1F] transition-colors font-bold">
               {t.home.viewWorks}
             </span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 sm:w-7 sm:h-7 md:w-10 md:h-10 text-white/50 group-hover:text-[#FF5F1F] transition-colors animate-bounce"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+            <div className="w-[1px] h-8 md:h-10 bg-white/20 overflow-hidden relative">
+              <div className="w-full h-1/2 bg-[#FF5F1F] animate-scroll-line" />
+            </div>
           </a>
         </div>
       </section>

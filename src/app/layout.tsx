@@ -5,7 +5,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 
 const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   weight: ["300", "400", "700"],
 });
 

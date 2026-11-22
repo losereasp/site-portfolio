@@ -100,11 +100,11 @@ export default function HeroCursor() {
         showPill ? "opacity-100" : "opacity-0"
       }`}
     >
-      <div className="flex items-center gap-3 bg-[#FF5F1F] text-white font-mono font-bold text-sm tracking-widest uppercase px-6 py-3 rounded-full whitespace-nowrap shadow-[0_0_40px_rgba(255,95,31,0.5)]">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+      <div className="flex items-center gap-2 bg-[#FF5F1F] text-white font-mono text-[10px] font-bold tracking-[0.25em] uppercase px-4 py-2 rounded-sm whitespace-nowrap">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
           <polygon points="5,3 19,12 5,21" />
         </svg>
-        PLAY REEL
+        <span>PLAY REEL</span>
       </div>
     </div>
   );

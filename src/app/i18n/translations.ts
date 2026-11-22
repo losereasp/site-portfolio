@@ -179,6 +179,8 @@ export const translations = {
       previewData: "PREVIEW CORE // DATA",
     },
     overlay: {
+      role: "ROLE",
+      year: "YEAR",
       software: "SOFTWARE",
       keyVisual: "KEY VISUAL",
       lookdev: "LOOKDEV / LIGHTING",
@@ -377,6 +379,8 @@ export const translations = {
       previewData: "ПРЕВЬЮ // ДАННЫЕ",
     },
     overlay: {
+      role: "РОЛЬ",
+      year: "ГОД",
       software: "СОФТ",
       keyVisual: "КЛЮЧЕВОЙ ВИЗУАЛ",
       lookdev: "LOOKDEV / ОСВЕЩЕНИЕ",

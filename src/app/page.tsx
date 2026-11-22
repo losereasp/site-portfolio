@@ -175,7 +175,7 @@ export default function Home() {
 
         {/* SELECTED WORKS Marquee Header - GSAP Scroll-Linked */}
         <ScrollMarquee className="!border-b !border-black/5" speed={2}>
-          <h2 className="font-mono text-5xl md:text-8xl uppercase font-black text-[#111111] flex items-center gap-8 md:gap-16">
+          <h2 className="font-primary text-5xl md:text-8xl uppercase font-black text-[#111111] flex items-center gap-8 md:gap-16">
             <span>{t.home.selectedWorks}</span>
             <span className="w-4 h-4 md:w-6 md:h-6 bg-[#FF5F1F] rounded-full" />
           </h2>
@@ -194,34 +194,35 @@ export default function Home() {
           />
 
           {/* Block 2 & 3: Secondary ? 60/40 split */}
-          <div className="flex flex-col md:flex-row w-full gap-[2px]" style={{ height: "clamp(400px, 70vh, 800px)" }}>
+          <div className="flex flex-col md:flex-row w-full gap-[2px] md:h-[clamp(400px,70vh,800px)]">
             <ProjectCard
               id="last-mechanic"
               data={PROJECTS_DATA["last-mechanic"]}
               onClick={openProject}
-              className="flex-[6] h-full"
+              className="flex-[6] h-[340px] sm:h-[420px] md:h-full"
+              hideStaticTitle
             />
             <ProjectCard
               id="frost-core"
               data={PROJECTS_DATA["frost-core"]}
               onClick={openProject}
-              className="flex-[4] h-full"
+              className="flex-[4] h-[340px] sm:h-[420px] md:h-full"
             />
           </div>
 
           {/* Block 4 & 5: Secondary ? 40/60 split */}
-          <div className="flex flex-col md:flex-row w-full gap-[2px]" style={{ height: "clamp(400px, 70vh, 800px)" }}>
+          <div className="flex flex-col md:flex-row w-full gap-[2px] md:h-[clamp(400px,70vh,800px)]">
             <ProjectCard
               id="rampage-rally"
               data={PROJECTS_DATA["rampage-rally"]}
               onClick={openProject}
-              className="flex-[4] h-full"
+              className="flex-[4] h-[340px] sm:h-[420px] md:h-full"
             />
             <ProjectCard
               id="the-visit"
               data={PROJECTS_DATA["the-visit"]}
               onClick={openProject}
-              className="flex-[6] h-full"
+              className="flex-[6] h-[340px] sm:h-[420px] md:h-full"
             />
           </div>
 
@@ -244,7 +245,7 @@ export default function Home() {
 
         {/* PERSONAL SKETCHES Marquee Header - GSAP Scroll-Linked */}
         <ScrollMarquee className="!border-b !border-black/5" speed={1.5}>
-          <div className="flex items-center gap-8 md:gap-16 font-mono text-5xl md:text-8xl uppercase font-black text-[#111111]">
+          <div className="flex items-center gap-8 md:gap-16 font-primary text-5xl md:text-8xl uppercase font-black text-[#111111]">
             <span>{t.home.personalSketches}</span>
             <span className="w-4 h-4 md:w-6 md:h-6 bg-[#FF5F1F] rounded-full" />
             <span>{t.home.explorations}</span>

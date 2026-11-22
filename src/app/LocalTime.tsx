@@ -27,14 +27,14 @@ export default function LocalTime() {
 
   if (!time) {
     return (
-      <p className="font-mono text-2xl md:text-3xl lg:text-4xl tracking-tight font-light text-black">
+      <p className="font-mono text-2xl md:text-3xl lg:text-4xl tracking-tight font-light text-black whitespace-nowrap">
         GMT+7 → <span className="text-black/30">...</span>
       </p>
     );
   }
 
   return (
-    <p className="font-mono text-2xl md:text-3xl lg:text-4xl tracking-tight font-light text-black">
+    <p className="font-mono text-2xl md:text-3xl lg:text-4xl tracking-tight font-light text-black whitespace-nowrap">
       GMT+7 → <span className="font-semibold text-[#FF5F1F]">{time}</span>
     </p>
   );

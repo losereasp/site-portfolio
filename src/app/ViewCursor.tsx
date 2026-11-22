@@ -30,16 +30,23 @@ export default function ViewCursor() {
 
     const onMove = (e: MouseEvent) => {
       if (cursorRef.current) {
-        cursorRef.current.style.left = `${e.clientX}px`;
-        cursorRef.current.style.top = `${e.clientY}px`;
+        cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
       }
 
       const target = e.target as Element;
       setVisible(!!target.closest("[data-view-cursor]"));
     };
 
+    const onMouseDown = () => {
+      setVisible(false);
+    };
+
     window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    window.addEventListener("mousedown", onMouseDown);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mousedown", onMouseDown);
+    };
   }, [isFinePointer]);
 
   if (!isFinePointer) return null;
@@ -47,19 +54,17 @@ export default function ViewCursor() {
   return (
     <div
       ref={cursorRef}
-      className="fixed z-[300] pointer-events-none select-none -translate-x-1/2 -translate-y-1/2"
-      style={{ top: 0, left: 0 }}
+      className="fixed top-0 left-0 z-[300] pointer-events-none select-none"
+      style={{ transform: "translate3d(-9999px, -9999px, 0) translate(-50%, -50%)" }}
     >
       <div
-        className="w-24 h-24 rounded-full bg-[#FF5F1F] flex items-center justify-center shadow-[0_0_40px_rgba(255,95,31,0.4)] transition-[opacity,transform] duration-200"
+        className="bg-[#FF5F1F] text-white font-mono text-[10px] font-bold tracking-[0.25em] uppercase px-4 py-2 rounded-sm whitespace-nowrap transition-[opacity,transform] duration-150"
         style={{
           opacity: visible ? 1 : 0,
-          transform: visible ? "scale(1)" : "scale(0.6)",
+          transform: visible ? "scale(1)" : "scale(0.85)",
         }}
       >
-        <span className="font-mono text-[11px] font-bold tracking-[0.2em] text-white uppercase">
-          VIEW
-        </span>
+        VIEW
       </div>
     </div>
   );

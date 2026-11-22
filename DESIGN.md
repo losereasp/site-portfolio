@@ -43,10 +43,8 @@ selection:bg-accent selection:text-white
 | Class | Source | Font | Weights | Usage |
 |---|---|---|---|---|
 | `font-primary` | `globals.css @theme` | Impact, Arial Black, Arial Bold | intrinsic | All headings, nav, marquee, card titles — always uppercase |
-| `font-mono` | Google Fonts → `--font-jetbrains-mono` | JetBrains Mono | 300, 400 | Labels, eyebrows, captions, metadata, body-level mono |
-| `font-sans` | system | -apple-system, system-ui | — | Body copy (sparingly — tech stack tags, About bio) |
-
-> `font-serif` / Playfair Display is loaded but unused. Reserved for a potential editorial/longform page.
+| `font-mono` | Google Fonts → `--font-jetbrains-mono` | JetBrains Mono (Latin + Cyrillic) | 300, 400, 700 | Labels, eyebrows, captions, metadata, body-level mono |
+| `font-sans` | system | -apple-system, system-ui | — | Body copy (sparingly — About bio) |
 
 ### Type scale
 
@@ -118,11 +116,11 @@ px-6 md:px-12   (tighter than page layout)
 |---|---|
 | Project cards | `rounded-sm` |
 | Overlay modal | `rounded-sm` |
-| Tech stack tags (About) | `rounded-[3px]` |
+| Tech stack tags (About) | `rounded-sm` |
 | Software pills | `rounded-full` |
 | Asset breakdown grid | Sharp — `border border-black overflow-hidden` |
 | Storyboard container | `rounded-sm border border-black/10` |
-| Expanding stack tags (dashed) | `border border-black/20 border-dashed rounded-[3px]` |
+| Expanding stack tags (dashed) | `border border-black/20 border-dashed rounded-sm` |
 
 ### Border weights
 ```
@@ -183,9 +181,9 @@ Ease:    expo.out, duration 0.9s
 
 Fixed top, z-[100], px-8 md:px-16
 Default (unscrolled): bg-transparent, py-8, border-transparent
-Scrolled:             bg-dark, py-4, border-b-[3px] border-accent, shadow
-Brand logo: font-primary text-[#FF5F1F] "LSRSP"
-Nav links:  font-primary text-[#FF5F1F], underline on hover, underline-offset-8
+Scrolled:             bg-dark, py-4, border-b-[3px] border-accent (clean separation, no heavy shadow)
+Brand logo: font-mono text-3xl md:text-5xl "[l]" with accent orange brackets
+Nav links:  font-primary text-xl md:text-4xl, underline on hover/active, underline-offset-8 decoration-accent
 ```
 
 ### Project card
@@ -260,7 +258,7 @@ Volume group:     bg-black/20 backdrop-blur-sm rounded-full, reveals slider on h
 |---|---|
 | `animate-scan` | Orange hairline scans top→bottom over video assets (3s linear infinite, `#FF5F1F` with glow) |
 | `animate-lightbox` | Fade + scale 0.96→1 for fullscreen lightbox (0.25s, cubic-bezier 0.215,0.61,0.355,1) |
-| `animate-bounce` | Tailwind default — scroll hint arrow in hero |
+| `animate-scroll-line` | Refined vertical scroll indicator hairline (scaleY/translateY pulse 2s infinite) |
 
 ### Transition defaults
 | Type | Duration | Ease |
@@ -315,7 +313,7 @@ Volume group:     bg-black/20 backdrop-blur-sm rounded-full, reveals slider on h
 
 ## Extension Notes
 
-- **Upgrading `font-primary`:** Impact is a system fallback. A direct upgrade path: Bebas Neue, Barlow Condensed 900, or Dharma Gothic C. Class name stays `font-primary` — swap only the `@theme` value in `globals.css`.
+- **Display font (`font-primary`):** Oswald 700 (`--font-display`, Latin + Cyrillic) loaded via `next/font/google` with Impact and Arial Black fallbacks. Paired with JetBrains Mono (300, 400, 700, Latin + Cyrillic). Class name stays `font-primary` everywhere.
 - **Adding a new project:** add entry to `src/app/data/projects.ts` and add a `<ProjectCard>` to the bento in `src/app/page.tsx`.
 - **Adding a new case study section to the overlay:** add a `{project.field && (<section>…</section>)}` block in `src/app/ProjectOverlay.tsx` following the existing section order.
 - **Color changes:** update `--color-accent` in `globals.css :root` and `@theme inline` — single source of truth.

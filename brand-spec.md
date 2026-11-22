@@ -35,19 +35,19 @@ Not in use. The brand is light-first: cream canvas (`--bg`) for content surfaces
 ```css
 :root {
   --font-display: Impact, "Arial Black", "Arial Bold", sans-serif;
-  --font-body:    var(--font-jetbrains-mono), ui-monospace, "JetBrains Mono", monospace;
-  --font-mono:    var(--font-jetbrains-mono), ui-monospace, "JetBrains Mono", monospace;
+  --font-body:    var(--font-jetbrains-mono), "JetBrains Mono", monospace;
+  --font-mono:    var(--font-jetbrains-mono), "JetBrains Mono", monospace;
 }
 ```
 
 ### Rules
-- **Display (`--font-display`):** Always `UPPERCASE`. Used for all titles, headings, nav, marquees. Tracking is `normal` (0) or `tight` — never wide on display. Sizes go large: `clamp(3rem, 10vw, 12rem)` for hero, down to `3xl` for card titles.
-- **Mono (`--font-mono`):** Used for ALL body text, captions, labels, eyebrows, metadata. Never for display headlines. Tracking is always wide on mono: `0.35em` to `0.5em` on labels/eyebrows.
-- **Serif:** Loaded (Playfair Display) but unused — reserved for editorial/longform context only.
+- **Display (`--font-display`):** Always `UPPERCASE`. Impact / Arial Black. Used for all titles, headings, nav, marquees. Tracking is `normal` (0) or `tight` — never wide on display. Sizes go large: `clamp(3rem, 10vw, 12rem)` for hero, down to `3xl` for card titles.
+- **Mono (`--font-mono`):** Used for ALL body text, captions, labels, eyebrows, metadata. JetBrains Mono (300, 400, 700, Latin + Cyrillic). Never for display headlines. Tracking is always wide on mono: `0.35em` to `0.5em` on labels/eyebrows.
+- **Serif:** Removed — pure Swiss modernist posture.
 - Sentence case is never used with `--font-display`. If it's a heading, it's uppercase.
 
-### Upgrade path for `--font-display`
-Impact is a system fallback. Direct upgrade options (same character): **Bebas Neue**, **Barlow Condensed 900**, **Dharma Gothic C**. Swap only the CSS value — class name stays the same everywhere.
+### Primary Typeface
+Display headings use **Impact / Arial Black**. Class name stays `font-primary` everywhere.
 
 ---
 
@@ -57,7 +57,7 @@ Impact is a system fallback. Direct upgrade options (same character): **Bebas Ne
 
 2. **Hairline grid, no whitespace gaps.** Bento grids and asset breakdowns use `gap-[2px]` — visible seams, not whitespace. The grid itself becomes a design element.
 
-3. **Zero border-radius on structural elements.** Cards: `rounded-sm` (2px). Buttons: sharp. Grid: `overflow-hidden` with `border border-black`. Only software pills in cards use `rounded-full`.
+3. **Zero border-radius on structural elements.** Cards: `rounded-sm` (2px). Tags / CTA buttons: `rounded-sm` (2px). Grid: `overflow-hidden` with `border border-black`. Only software pills in cards use `rounded-full`.
 
 4. **No shadows except modals.** Depth comes from color and stacking, not drop-shadows. Overlay modal uses `shadow-[0_0_100px_rgba(0,0,0,0.5)]` — the one exception.
 
@@ -81,7 +81,7 @@ Impact is a system fallback. Direct upgrade options (same character): **Bebas Ne
 
 | Moment | Treatment |
 |---|---|
-| Nav logo | `LSRSP` in `--accent`, always top-left, `font-display` |
+| Nav logo | `[l]` in `font-mono` with `--accent` brackets `[` and `]`, always top-left |
 | Hero heading | Full-bleed, `font-display`, cream or white, `clamp(3rem, 10vw, 12rem)` |
 | Category eyebrow | `font-mono`, `text-accent`, `tracking-[0.4em]`, all-caps |
 | Software tags (dark ctx) | `bg-dark text-white`, mono, hover → `bg-accent` |
@@ -106,8 +106,8 @@ Impact is a system fallback. Direct upgrade options (same character): **Bebas Ne
   --lsrsp-accent:  oklch(64% 0.22 38);
   --lsrsp-dark:    oklch(0% 0 0);
 
-  --lsrsp-font-display: Impact, "Arial Black", "Arial Bold", sans-serif;
-  --lsrsp-font-mono:    "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --lsrsp-font-display: Oswald, Impact, "Arial Black", sans-serif;
+  --lsrsp-font-mono:    "JetBrains Mono", monospace;
 }
 ```
 

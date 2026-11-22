@@ -8,7 +8,7 @@ import Magnetic from "./Magnetic";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useLanguage } from "./context/LanguageContext";
-import { PROJECT_ORDER, PROJECTS_DATA, type Project, type ProjectSlug } from "./data/projects";
+import { PROJECT_METADATA, PROJECT_ORDER, PROJECTS_DATA, type Project, type ProjectSlug } from "./data/projects";
 
 // Dynamically load the heavy 3D viewer only when the overlay opens
 const AssetViewer = dynamic(() => import("./AssetViewer"), { 
@@ -80,6 +80,8 @@ export default function ProjectOverlay({
   const nextTitle = PROJECTS_DATA[nextId].title;
 
   const localizedCategory = lang === "ru" ? (project.categoryRu || project.category) : (project.categoryEn || project.category);
+  const localizedRole = lang === "ru" ? project.roleRu : project.roleEn;
+  const projectYear = PROJECT_METADATA[PROJECT_ORDER[currentIndex]]?.year;
   const localizedThematicHeader = lang === "ru" ? (project.thematicHeaderRu || project.thematicHeader) : (project.thematicHeaderEn || project.thematicHeader);
   const localizedDescription = lang === "ru" ? (project.descriptionRu || project.description) : (project.descriptionEn || project.description);
 
@@ -371,6 +373,26 @@ export default function ProjectOverlay({
           
           {/* Right: Soft & Desc */}
           <div className="md:col-span-12 lg:col-span-4 lg:col-start-9 flex flex-col gap-8">
+            <div className="grid grid-cols-[1fr_auto] gap-6 border-y border-black/10 py-4">
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <span className="font-mono text-[10px] tracking-[0.35em] uppercase text-black/45">
+                  {t.overlay.role}
+                </span>
+                <span className="font-mono text-xs md:text-[13px] tracking-wide text-black font-medium">
+                  {localizedRole}
+                </span>
+              </div>
+              {projectYear && (
+                <div className="flex flex-col gap-1.5 pl-6 border-l border-black/10">
+                  <span className="font-mono text-[10px] tracking-[0.35em] uppercase text-black/45">
+                    {t.overlay.year}
+                  </span>
+                  <span className="font-mono text-xs md:text-[13px] tracking-widest text-black font-medium tabular-nums">
+                    {projectYear}
+                  </span>
+                </div>
+              )}
+            </div>
             <div className="flex flex-wrap gap-2">
               {project.software.map(soft => (
                 <Magnetic key={soft}>

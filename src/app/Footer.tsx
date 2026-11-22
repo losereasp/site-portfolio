@@ -19,11 +19,11 @@ export default function Footer() {
       </div>
 
       {/* Middle Block (Quote) & Vertical Divider */}
-      <div className="flex flex-col lg:flex-row w-full lg:w-7/12 gap-8 lg:gap-32">
+      <div className="flex flex-col lg:flex-row w-full lg:w-7/12 gap-8 lg:gap-10 xl:gap-14 min-w-0">
         
-        <div className="flex flex-col flex-1 justify-center h-full xl:py-10">
-          <div className="font-mono text-2xl md:text-3xl lg:text-[2rem] xl:text-[2.2rem] leading-[1.7] tracking-wider text-black/70 uppercase font-light">
-            <p className="max-w-3xl mb-6 lg:mb-8">
+        <div className="flex flex-col flex-1 min-w-0 justify-center h-full xl:py-6">
+          <div className="font-mono text-xl md:text-2xl xl:text-[1.75rem] leading-[1.55] tracking-wider text-black/70 uppercase font-light">
+            <p className="max-w-xl mb-6 lg:mb-8">
               {t.footer.quote}
             </p>
           </div>
@@ -34,28 +34,28 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="hidden lg:flex flex-col items-center justify-between min-h-[300px] opacity-30 px-4">
+        <div className="hidden lg:flex flex-col items-center justify-between min-h-[240px] opacity-30 px-2 shrink-0">
            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg>
            <div className="w-[1px] flex-grow bg-black my-2"></div>
            <div className="w-[4px] h-[4px] bg-black rounded-full"></div>
         </div>
 
         {/* Right Block (Links) */}
-        <div className="flex flex-col justify-start font-mono text-sm md:text-base lg:text-lg font-bold tracking-widest uppercase items-start text-left min-w-[240px] pt-1">
+        <div className="flex flex-col justify-start font-mono text-sm md:text-base font-bold tracking-widest uppercase items-start text-left shrink-0 pt-1">
           <a href="mailto:iaroslav@losereasp.com" className="mb-6 pb-1 border-b-[3px] border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors inline-block w-fit">
             iaroslav@losereasp.com
           </a>
-          <div className="flex flex-row gap-8 lg:gap-12">
+          <div className="flex flex-row gap-8">
             <div className="flex flex-col gap-3.5 items-start">
-              <a href="https://t.me/losereasp" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">TELEGRAM</a>
-              <a href="https://www.artstation.com/losereasp" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">ARTSTATION</a>
-              <a href="https://www.behance.net/losereasp" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">BEHANCE</a>
-              <a href="https://vimeo.com/1175696148" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">VIMEO REEL</a>
+              <a href="https://t.me/losereasp" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-black/20 hover:border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">TELEGRAM</a>
+              <a href="https://www.artstation.com/losereasp" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-black/20 hover:border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">ARTSTATION</a>
+              <a href="https://www.behance.net/losereasp" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-black/20 hover:border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">BEHANCE</a>
+              <a href="https://vimeo.com/1175696148" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-black/20 hover:border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">VIMEO REEL</a>
             </div>
             <div className="flex flex-col gap-3.5 items-start">
-              <a href="https://www.instagram.com/yaroslav.losereasp/" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">INSTAGRAM</a>
-              <a href="https://www.threads.com/@yaroslav.losereasp" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">THREADS</a>
-              <a href="https://www.linkedin.com/in/losereasp/" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">LINKEDIN</a>
+              <a href="https://www.instagram.com/yaroslav.losereasp/" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-black/20 hover:border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">INSTAGRAM</a>
+              <a href="https://www.threads.com/@yaroslav.losereasp" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-black/20 hover:border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">THREADS</a>
+              <a href="https://www.linkedin.com/in/losereasp/" target="_blank" rel="noopener noreferrer" className="pb-1 border-b-[3px] border-black/20 hover:border-[#FF5F1F] hover:text-[#FF5F1F] transition-colors w-fit">LINKEDIN</a>
             </div>
           </div>
         </div>

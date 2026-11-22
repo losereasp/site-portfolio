@@ -3,6 +3,8 @@ export interface Project {
   category: string;
   categoryEn: string;
   categoryRu: string;
+  roleEn: string;
+  roleRu: string;
   thematicHeader?: string;
   thematicHeaderEn?: string;
   thematicHeaderRu?: string;
@@ -51,6 +53,8 @@ export const PROJECTS_DATA: Record<ProjectSlug, Project> = {
     category: "ENVIRONMENT ART",
     categoryEn: "ENVIRONMENT ART",
     categoryRu: "3D ОКРУЖЕНИЕ",
+    roleEn: "Solo // Environment, Solaris, Comp",
+    roleRu: "Соло // Окружение, Solaris, Композ",
     description: "A post-apocalyptic scene set in an abandoned village: a lone wanderer walking down a muddy road between decaying izbas and an overgrown stone bell tower. On the horizon looms the colossal dish of the RT-64 radio telescope, listening to dead frequencies. Blocked, assembled, and scattered in Houdini Solaris (USD / Karma), with Blender used as auxiliary software, and final atmosphere and compositing in Nuke.",
     descriptionEn: "A post-apocalyptic scene set in an abandoned village: a lone wanderer walking down a muddy road between decaying izbas and an overgrown stone bell tower. On the horizon looms the colossal dish of the RT-64 radio telescope, listening to dead frequencies. Blocked, assembled, and scattered in Houdini Solaris (USD / Karma), with Blender used as auxiliary software, and final atmosphere and compositing in Nuke.",
     descriptionRu: "Постапокалиптическая сцена в заброшенной деревне: одинокий путник на разбитой колее среди полуразрушенных изб и заросшей старинной колокольни. На горизонте возвышается колоссальная чаша радиотелескопа РТ-64, улавливающая сигналы мертвого эфира. Блокинг, сборка сцены и скаттеринг выполнены в Houdini Solaris (USD / Karma), Blender использовался как вспомогательный софт, финальный композ и атмосфера собраны в Nuke.",
@@ -71,6 +75,8 @@ export const PROJECTS_DATA: Record<ProjectSlug, Project> = {
     category: "3D ANIMATION & CINEMATICS",
     categoryEn: "3D ANIMATION & CINEMATICS",
     categoryRu: "СИНЕМАТИК И АНИМАЦИЯ",
+    roleEn: "Solo // Animation, Lookdev, UE5",
+    roleRu: "Соло // Анимация, Lookdev, UE5",
     thematicHeader: "Gauntlet of Gods",
     thematicHeaderEn: "Gauntlet of Gods",
     thematicHeaderRu: "Gauntlet of Gods",
@@ -96,6 +102,8 @@ export const PROJECTS_DATA: Record<ProjectSlug, Project> = {
     category: "ENVIRONMENT ART",
     categoryEn: "ENVIRONMENT ART",
     categoryRu: "3D ОКРУЖЕНИЕ",
+    roleEn: "Solo // Environment, Lighting, UE5",
+    roleRu: "Соло // Окружение, Свет, UE5",
     thematicHeader: "Climate Shift",
     thematicHeaderEn: "Climate Shift",
     thematicHeaderRu: "Климатический сдвиг",
@@ -121,6 +129,8 @@ export const PROJECTS_DATA: Record<ProjectSlug, Project> = {
     category: "3D ANIMATION & CINEMATICS",
     categoryEn: "3D ANIMATION & CINEMATICS",
     categoryRu: "СИНЕМАТИК И АНИМАЦИЯ",
+    roleEn: "Solo // Direction, 3D, Animation",
+    roleRu: "Соло // Режиссура, 3D, Анимация",
     thematicHeader: "Back to the Past",
     thematicHeaderEn: "Back to the Past",
     thematicHeaderRu: "Вперед в прошлое",
@@ -159,6 +169,8 @@ export const PROJECTS_DATA: Record<ProjectSlug, Project> = {
     category: "PRODUCT & 3D MOTION",
     categoryEn: "PRODUCT & 3D MOTION",
     categoryRu: "ПРОДУКТОВЫЙ 3D-МОУШН",
+    roleEn: "Solo // Product Viz, Lookdev, Motion",
+    roleRu: "Соло // Продуктовая визуализация, Lookdev",
     description: "A product visualization and look-development study of the iconic Stanley Tumbler. This project highlights premium material design, high-fidelity light play, and detailed product cinematography.",
     descriptionEn: "A product visualization and look-development study of the iconic Stanley Tumbler. This project highlights premium material design, high-fidelity light play, and detailed product cinematography.",
     descriptionRu: "Личный lookdev-проект со Stanley Tumbler. Погонял материалы, свет и крупные планы, чтобы понять, как предмет работает в кадре.",
@@ -193,6 +205,8 @@ export const PROJECTS_DATA: Record<ProjectSlug, Project> = {
     category: "ENVIRONMENT ART",
     categoryEn: "ENVIRONMENT ART",
     categoryRu: "3D ОКРУЖЕНИЕ",
+    roleEn: "Solo // Environment, Lighting, Comp",
+    roleRu: "Соло // Окружение, Свет, Композ",
     description: "A personal project exploring winter atmosphere and storytelling. My goal was to capture the nostalgic feeling of New Year's Eve in a village — a sleigh arriving at a warm-lit izba, snow falling softly, the quiet of a winter night.",
     descriptionEn: "A personal project exploring winter atmosphere and storytelling. My goal was to capture the nostalgic feeling of New Year's Eve in a village — a sleigh arriving at a warm-lit izba, snow falling softly, the quiet of a winter night.",
     descriptionRu: "Личная зимняя сцена. Хотел собрать ощущение новогодней ночи в деревне: тёплая изба, сани, снег и тишина вокруг.",

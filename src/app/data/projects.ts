@@ -60,6 +60,7 @@ export const PROJECTS_DATA: Record<ProjectSlug, Project> = {
     descriptionRu: "Постапокалиптическая сцена в заброшенной деревне: одинокий путник на разбитой колее среди полуразрушенных изб и заросшей старинной колокольни. На горизонте возвышается колоссальная чаша радиотелескопа РТ-64, улавливающая сигналы мертвого эфира. Блокинг, сборка сцены и скаттеринг выполнены в Houdini Solaris (USD / Karma), Blender использовался как вспомогательный софт, финальный композ и атмосфера собраны в Nuke.",
     software: ["Houdini", "Solaris / Karma", "Blender", "Nuke"],
     heroImage: "/kalyazin_hero.webp",
+    breakdownVideo: "/kalyazin_breakdown.mp4",
     beforeImage: "/kalyazin_clay.webp",
     afterImage: "/kalyazin_final.webp",
     assets: [

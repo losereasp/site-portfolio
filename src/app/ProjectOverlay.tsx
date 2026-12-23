@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState, useLayoutEffect, useCallback } from
 import gsap from "gsap";
 import BeforeAfterSlider from "./BeforeAfterSlider";
 import BeforeAfterVideoSlider from "./BeforeAfterVideoSlider";
+import BreakdownVideoPlayer from "./BreakdownVideoPlayer";
 import Magnetic from "./Magnetic";
 import Image from "next/image";
 import dynamic from "next/dynamic";
@@ -43,6 +44,7 @@ export default function ProjectOverlay({
   const backdropRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const videoPlayerRef = useRef<HTMLVideoElement>(null);
+  const breakdownVideoRef = useRef<HTMLVideoElement>(null);
   const [shouldRender, setShouldRender] = useState(isOpen);
   if (isOpen && !shouldRender) {
     setShouldRender(true);
@@ -168,6 +170,12 @@ export default function ProjectOverlay({
             videoPlayerRef.current.play();
             setIsPlaying(true);
           }
+        } else if (breakdownVideoRef.current) {
+          if (breakdownVideoRef.current.paused) {
+            breakdownVideoRef.current.play();
+          } else {
+            breakdownVideoRef.current.pause();
+          }
         }
         return;
       }
@@ -176,6 +184,8 @@ export default function ProjectOverlay({
         if (videoPlayerRef.current) {
           videoPlayerRef.current.muted = !isMuted;
           setIsMuted(!isMuted);
+        } else if (breakdownVideoRef.current) {
+          breakdownVideoRef.current.muted = !breakdownVideoRef.current.muted;
         }
         return;
       }
@@ -514,7 +524,7 @@ export default function ProjectOverlay({
             </div>
           </div>
         </section>
-      ) : project.heroImage ? (
+      ) : (project.heroImage && !project.breakdownVideo && !project.youtubeId) ? (
         <section className="w-full bg-[#F0F0EE] px-6 md:px-12 py-12 md:py-20">
           <div 
             className="relative aspect-video max-h-[85vh] w-full max-w-[1700px] mx-auto overflow-hidden rounded-sm shadow-2xl group bg-black flex items-center justify-center cursor-zoom-in"
@@ -535,17 +545,17 @@ export default function ProjectOverlay({
 
       {/* 2.8. FULL BREAKDOWN VIDEO (YouTube embed or Local MP4) */}
       {(project.youtubeId || project.breakdownVideo) && (
-        <section className="w-full bg-[#111111] px-6 md:px-12 py-16 md:py-24">
+        <section className="w-full bg-[#F0F0EE] px-6 md:px-12 py-12 md:py-20">
           <div className="max-w-[1700px] mx-auto flex flex-col gap-10">
             <div className="flex items-center gap-6">
-              <h2 className="font-mono text-xl md:text-3xl uppercase font-black tracking-tight text-white">{t.overlay.breakdown}</h2>
-              <div className="flex-1 h-[2px] bg-white/10" />
+              <h2 className="font-mono text-xl md:text-3xl uppercase font-black tracking-tight text-black">{t.overlay.breakdown}</h2>
+              <div className="flex-1 h-[2px] bg-black/10" />
               {project.youtubeId && (
                 <a
                   href={`https://www.youtube.com/watch?v=${project.youtubeId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/40 hover:text-[#FF5F1F] transition-colors flex items-center gap-2 shrink-0"
+                  className="font-mono text-[10px] uppercase tracking-[0.3em] text-black/50 hover:text-[#FF5F1F] transition-colors flex items-center gap-2 shrink-0"
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
                   YouTube ↗
@@ -553,7 +563,7 @@ export default function ProjectOverlay({
               )}
             </div>
             {project.youtubeId ? (
-              <div className="relative w-full aspect-video overflow-hidden shadow-2xl">
+              <div className="relative w-full aspect-video overflow-hidden rounded-sm bg-black">
                 <iframe
                   src={`https://www.youtube-nocookie.com/embed/${project.youtubeId}?rel=0&modestbranding=1`}
                   title={`${project.title} — Full Breakdown`}
@@ -562,17 +572,14 @@ export default function ProjectOverlay({
                   className="absolute inset-0 w-full h-full border-0"
                 />
               </div>
-            ) : (
-              <div className="relative w-full aspect-video max-h-[85vh] mx-auto overflow-hidden shadow-2xl rounded-sm bg-black flex items-center justify-center">
-                <video
-                  src={project.breakdownVideo}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-            )}
+            ) : project.breakdownVideo ? (
+              <BreakdownVideoPlayer
+                key={project.breakdownVideo}
+                src={project.breakdownVideo}
+                title={project.title}
+                videoRef={breakdownVideoRef}
+              />
+            ) : null}
           </div>
         </section>
       )}

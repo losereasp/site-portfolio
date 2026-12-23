@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 interface BreakdownVideoPlayerProps {
   src: string;
@@ -21,6 +21,7 @@ export default function BreakdownVideoPlayer({
   videoRef: externalRef,
 }: BreakdownVideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const scrubRef = useRef<HTMLDivElement>(null);
   const internalRef = useRef<HTMLVideoElement>(null);
   const videoRef = externalRef ?? internalRef;
 
@@ -29,7 +30,24 @@ export default function BreakdownVideoPlayer({
   const [volume, setVolume] = useState(0.8);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [isScrubbing, setIsScrubbing] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const syncDuration = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (Number.isFinite(v.duration) && v.duration > 0) {
+      setDuration(v.duration);
+    }
+  }, [videoRef]);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.volume = volume;
+    syncDuration();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src, syncDuration]);
 
   useEffect(() => {
     const handleFsChange = () => {
@@ -73,12 +91,47 @@ export default function BreakdownVideoPlayer({
     }
   };
 
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const time = parseFloat(e.target.value);
-    setCurrentTime(time);
-    if (videoRef.current) {
-      videoRef.current.currentTime = time;
+  const seekFromClientX = useCallback(
+    (clientX: number) => {
+      const bar = scrubRef.current;
+      const v = videoRef.current;
+      if (!bar || !v) return;
+      const total = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : duration;
+      if (!total || total <= 0) return;
+
+      const rect = bar.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+      const nextTime = ratio * total;
+      v.currentTime = nextTime;
+      setCurrentTime(nextTime);
+      if (duration !== total) {
+        setDuration(total);
+      }
+    },
+    [duration, videoRef]
+  );
+
+  const handleScrubPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setIsScrubbing(true);
+    seekFromClientX(e.clientX);
+  };
+
+  const handleScrubPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isScrubbing) return;
+    e.stopPropagation();
+    seekFromClientX(e.clientX);
+  };
+
+  const handleScrubPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isScrubbing) return;
+    e.stopPropagation();
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
     }
+    setIsScrubbing(false);
   };
 
   const toggleFullscreen = (e: React.MouseEvent) => {
@@ -91,7 +144,7 @@ export default function BreakdownVideoPlayer({
     }
   };
 
-  const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const progress = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   return (
     <div
@@ -111,18 +164,24 @@ export default function BreakdownVideoPlayer({
           setIsMuted(e.currentTarget.muted);
           setVolume(e.currentTarget.volume);
         }}
-        onLoadedMetadata={(e) => {
-          setDuration(e.currentTarget.duration);
-          e.currentTarget.volume = volume;
+        onLoadedMetadata={syncDuration}
+        onDurationChange={syncDuration}
+        onCanPlay={syncDuration}
+        onTimeUpdate={(e) => {
+          if (!isScrubbing) {
+            setCurrentTime(e.currentTarget.currentTime);
+          }
+          if (duration === 0 && Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
+            setDuration(e.currentTarget.duration);
+          }
         }}
-        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         className="w-full h-full object-contain cursor-pointer"
       />
 
       {/* Subtle hover/pause scrim */}
       <div
         className={`absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/30 transition-opacity duration-500 pointer-events-none ${
-          isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
+          isPlaying && !isScrubbing ? "opacity-0 group-hover:opacity-100" : "opacity-100"
         }`}
       />
 
@@ -140,7 +199,7 @@ export default function BreakdownVideoPlayer({
       {/* Top-Right REC HUD (matches Frost Core / Showcase player) */}
       <div
         className={`absolute top-6 right-6 md:top-10 md:right-10 flex items-center gap-3 z-20 pointer-events-none transition-opacity duration-500 ${
-          isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
+          isPlaying && !isScrubbing ? "opacity-0 group-hover:opacity-100" : "opacity-100"
         }`}
       >
         <div
@@ -156,28 +215,52 @@ export default function BreakdownVideoPlayer({
       {/* Bottom Controls Bar */}
       <div
         className={`absolute bottom-0 left-0 right-0 px-6 pb-5 pt-10 md:px-10 md:pb-8 flex flex-col gap-4 z-20 transition-opacity duration-500 ${
-          isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
+          isPlaying && !isScrubbing ? "opacity-0 group-hover:opacity-100" : "opacity-100"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Scrub Bar */}
-        <div className="relative w-full h-4 flex items-center group/scrub cursor-pointer">
-          <div className="w-full h-[2px] group-hover/scrub:h-[4px] bg-white/20 transition-all duration-300 relative overflow-hidden">
+        <div
+          ref={scrubRef}
+          role="slider"
+          aria-label={`${title} timeline`}
+          aria-valuemin={0}
+          aria-valuemax={Math.round(duration)}
+          aria-valuenow={Math.round(currentTime)}
+          tabIndex={0}
+          onPointerDown={handleScrubPointerDown}
+          onPointerMove={handleScrubPointerMove}
+          onPointerUp={handleScrubPointerUp}
+          onPointerCancel={handleScrubPointerUp}
+          onKeyDown={(e) => {
+            const v = videoRef.current;
+            if (!v || !Number.isFinite(v.duration)) return;
+            if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              e.stopPropagation();
+              v.currentTime = Math.max(0, v.currentTime - 5);
+              setCurrentTime(v.currentTime);
+            } else if (e.key === "ArrowRight") {
+              e.preventDefault();
+              e.stopPropagation();
+              v.currentTime = Math.min(v.duration, v.currentTime + 5);
+              setCurrentTime(v.currentTime);
+            }
+          }}
+          className="relative w-full h-5 flex items-center group/scrub cursor-pointer touch-none"
+        >
+          <div className="w-full h-[2px] group-hover/scrub:h-[4px] bg-white/25 transition-all duration-300 relative">
             <div
               className="h-full bg-[#FF5F1F]"
               style={{ width: `${progress}%` }}
             />
+            <div
+              className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#FF5F1F] transition-transform duration-200 ${
+                isScrubbing ? "scale-110" : "scale-0 group-hover/scrub:scale-100"
+              }`}
+              style={{ left: `${progress}%` }}
+            />
           </div>
-          <input
-            type="range"
-            min={0}
-            max={duration || 0}
-            step={0.1}
-            value={currentTime}
-            onChange={handleSeek}
-            aria-label={`${title} timeline`}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-          />
         </div>
 
         {/* Bottom Controls Row */}

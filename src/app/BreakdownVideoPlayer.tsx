@@ -130,8 +130,8 @@ export default function BreakdownVideoPlayer({
       {!isPlaying && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
           <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border border-white/20 group-hover:border-[#FF5F1F] group-hover:bg-black/40 transition-all duration-300">
-            <svg viewBox="0 0 24 24" fill="white" className="w-8 h-8 translate-x-[2px]">
-              <path d="M8 5v14l11-7z" />
+            <svg viewBox="0 0 24 24" fill="white" className="w-8 h-8">
+              <path d="M8.25 5v14l11-7z" />
             </svg>
           </div>
         </div>
@@ -196,8 +196,8 @@ export default function BreakdownVideoPlayer({
                   <rect x="14" y="5" width="4" height="14" />
                 </svg>
               ) : (
-                <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 translate-x-[1px]">
-                  <path d="M8 5v14l11-7z" />
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+                  <path d="M8.25 5v14l11-7z" />
                 </svg>
               )}
             </button>

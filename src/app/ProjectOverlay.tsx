@@ -65,6 +65,7 @@ export default function ProjectOverlay({
     }
     const titleLower = project.title.toLowerCase();
     if (titleLower.includes("kalyazin")) return PROJECT_ORDER.indexOf("echoes-of-kalyazin");
+    if (titleLower.includes("infinite")) return PROJECT_ORDER.indexOf("infinite-originals");
     if (titleLower.includes("mechanic")) return PROJECT_ORDER.indexOf("last-mechanic");
     if (titleLower.includes("frost")) return PROJECT_ORDER.indexOf("frost-core");
     if (titleLower.includes("rampage")) return PROJECT_ORDER.indexOf("rampage-rally");
@@ -472,10 +473,12 @@ export default function ProjectOverlay({
             )}
 
             {/* Cinematic "Rec" HUD element */}
-            <div className="absolute top-6 right-6 md:top-10 md:right-10 flex items-center gap-3">
-              <div className={`w-2 h-2 md:w-3 md:h-3 rounded-full ${isPlaying ? 'bg-[#FF5F1F] animate-pulse' : 'bg-white/40'}`} />
-              <span className="font-mono text-[10px] md:text-xs text-white uppercase tracking-[0.3em]">Showcase // {isPlaying ? 'Live' : 'Paused'}</span>
-            </div>
+            {!project.cleanShowcase && (
+              <div className="absolute top-6 right-6 md:top-10 md:right-10 flex items-center gap-3">
+                <div className={`w-2 h-2 md:w-3 md:h-3 rounded-full ${isPlaying ? 'bg-[#FF5F1F] animate-pulse' : 'bg-white/40'}`} />
+                <span className="font-mono text-[10px] md:text-xs text-white uppercase tracking-[0.3em]">Showcase // {isPlaying ? 'Live' : 'Paused'}</span>
+              </div>
+            )}
             
             {/* Controls HUD */}
             <div className="absolute bottom-6 left-6 md:bottom-10 md:right-10 md:left-auto flex items-center gap-4 md:gap-6 z-20">
@@ -518,10 +521,12 @@ export default function ProjectOverlay({
             </div>
 
             {/* Left Info HUD */}
-            <div className="absolute bottom-6 left-6 md:bottom-10 md:left-10 flex flex-col gap-1 pointer-events-none">
-              <p className="font-mono text-[8px] md:text-[10px] text-white/40 uppercase tracking-widest italic">Full HD Output</p>
-              <p className="font-primary text-xl md:text-3xl text-white uppercase tracking-normal">{project.title} {"//"} Cinematic</p>
-            </div>
+            {!project.cleanShowcase && (
+              <div className="absolute bottom-6 left-6 md:bottom-10 md:left-10 flex flex-col gap-1 pointer-events-none">
+                <p className="font-mono text-[8px] md:text-[10px] text-white/40 uppercase tracking-widest italic">Full HD Output</p>
+                <p className="font-primary text-xl md:text-3xl text-white uppercase tracking-normal">{project.title} {"//"} Cinematic</p>
+              </div>
+            )}
           </div>
         </section>
       ) : (project.heroImage && !project.breakdownVideo && !project.youtubeId) ? (
@@ -728,12 +733,14 @@ export default function ProjectOverlay({
                       const isDisplaced = expandedIndex !== null && !isExpanded;
                       const isSolo = rowAssets.length === 1;
                       const isGraph = asset.includes('graph');
+                      // 4:3 and split-screen media must stay uncropped inside the 16:9 cell
+                      const isUncropped = asset.includes('infinite_');
                       
                       return (
                         <div 
                           key={globalIndex} 
                           ref={el => { assetRefs.current[globalIndex] = el; }}
-                          className={`relative group overflow-hidden ${isGraph ? 'bg-[#18191c]' : 'bg-white'} aspect-video border-b border-black/10 last:border-b-0 cursor-pointer ${
+                          className={`relative group overflow-hidden ${isGraph ? 'bg-[#18191c]' : isUncropped ? 'bg-black' : 'bg-white'} aspect-video border-b border-black/10 last:border-b-0 cursor-pointer ${
                             isExpanded ? 'w-full z-20 order-[-1]' : isSolo ? 'w-full z-10 order-0' : 'w-full md:w-[calc(50%-0.5px)] z-10 order-0'
                           } ${isDisplaced ? 'opacity-40 grayscale-[0.5]' : 'opacity-100 grayscale-0'}`}
                           onClick={() => {
@@ -763,7 +770,7 @@ export default function ProjectOverlay({
                                 loop 
                                 playsInline 
                                 onCanPlay={(e) => e.currentTarget.play()}
-                                className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" 
+                                className={`w-full h-full ${isUncropped ? 'object-contain' : 'object-cover transition-transform duration-1000 group-hover:scale-105'}`} 
                               />
                               {/* Video HUD Overlay with background shadow for readability */}
                               <div className={`absolute top-0 left-0 right-0 h-1/3 bg-gradient-to-b from-black/80 via-black/20 to-transparent pointer-events-none transition-opacity duration-500 ${isExpanded ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} />
@@ -771,7 +778,9 @@ export default function ProjectOverlay({
                                 <div className="flex items-center gap-2 mb-1">
                                   <div className="w-1.5 h-1.5 bg-[#FF5F1F] rounded-full animate-pulse shadow-[0_0_8px_#FF5F1F] shrink-0 translate-y-[-1.5px]" />
                                   <span className="font-mono text-[9px] text-white/90 uppercase tracking-[0.2em] drop-shadow-md">
-                                    {asset.includes('kalyazin_beauty') ? 'Solaris & Karma // Raw Beauty Pass' :
+                                    {asset.includes('infinite_shot_one') ? 'After Effects // Shot 01 Versions' :
+                                     asset.includes('infinite_shot_two') ? 'Cinema 4D // Viewport & Final' :
+                                     asset.includes('kalyazin_beauty') ? 'Solaris & Karma // Raw Beauty Pass' :
                                      asset.includes('kalyazin_blocking') ? 'Houdini // 3D Blocking & Scale' :
                                      asset.includes('kalyazin_houdini_graph') ? 'Houdini // USD Solaris Graph' :
                                      asset.includes('kalyazin_nuke_graph') ? 'Nuke // Compositing Tree' :
@@ -814,7 +823,7 @@ export default function ProjectOverlay({
                                 fill
                                 sizes="100vw"
                                 unoptimized
-                                className={`w-full h-full ${isGraph ? 'object-contain py-3' : 'object-cover transition-transform duration-1000 group-hover:scale-105'}`} 
+                                className={`w-full h-full ${isGraph ? 'object-contain py-3' : isUncropped ? 'object-contain' : 'object-cover transition-transform duration-1000 group-hover:scale-105'}`} 
                               />
                             </div>
                           )}
@@ -836,7 +845,11 @@ export default function ProjectOverlay({
                           <div className={`absolute bottom-6 left-6 font-mono text-[8px] md:text-[10px] uppercase tracking-widest transition-all duration-500 ease-in-out text-black bg-white px-3 py-1 z-10 shadow-lg ${
                             isExpanded ? 'opacity-100 translate-y-0' : 'opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0'
                           }`}>
-                            {asset.includes('kalyazin_beauty') ? (lang === 'ru' ? 'Solaris & Karma — Raw Beauty Pass (USD Render)' : 'Solaris & Karma — Raw Beauty Pass (USD Render)') :
+                            {asset.includes('infinite_shot_one') ? (lang === 'ru' ? 'After Effects — Первый шот по версиям' : 'After Effects — Shot One, Version by Version') :
+                             asset.includes('infinite_shot_two') ? (lang === 'ru' ? 'Cinema 4D — Второй шот, вьюпорт и финал' : 'Cinema 4D — Shot Two, Viewport and Final') :
+                             asset.includes('infinite_passes') ? (lang === 'ru' ? 'Redshift — Пассы рендера' : 'Redshift — Render Passes') :
+                             asset.includes('infinite_unused') ? (lang === 'ru' ? 'Что не вошло в ролик' : "What Didn't Make It") :
+                             asset.includes('kalyazin_beauty') ? (lang === 'ru' ? 'Solaris & Karma — Raw Beauty Pass (USD Render)' : 'Solaris & Karma — Raw Beauty Pass (USD Render)') :
                              asset.includes('kalyazin_blocking') ? (lang === 'ru' ? 'Houdini — 3D блокинг, композиция и масштаб' : 'Houdini — 3D Blocking & Scale Composition') :
                              asset.includes('kalyazin_houdini_graph') ? (lang === 'ru' ? 'Houdini Solaris — USD Scene Graph & Scatter LOPs' : 'Houdini Solaris — USD Scene Graph & Scatter LOPs') :
                              asset.includes('kalyazin_nuke_graph') ? (lang === 'ru' ? 'Nuke — Нодовый граф композа и цветокоррекция' : 'Nuke — Node-based Compositing Tree & Color Grade') :

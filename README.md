@@ -21,11 +21,11 @@ Personal portfolio and experimental 3D R&D showcase featuring environment art, 3
 
 - **Home (`/`)**
   - Full-bleed Showreel Hero (`showreel.webm` / `showreel.mp4`) with scroll-linked fade, pause-offscreen optimization, and custom `PLAY REEL` cursor
-  - Hybrid Bento Grid for Selected Works (`ECHOES OF KALYAZIN`, `THE LAST MECHANIC`, `FROST CORE`, `RAMPAGE RALLY`, `THE VISIT`) with hover video previews
+  - Hybrid Bento Grid for Selected Works (`INFINITE ORIGINALS`, `ECHOES OF KALYAZIN`, `THE LAST MECHANIC`, `FROST CORE`, `RAMPAGE RALLY`, `THE VISIT`) with hover video previews
   - Drag-enabled **Lab Reel** horizontal carousel (`SketchesReel`) with fullscreen lightbox
   - Case Study Overlay (`ProjectOverlay`) with interactive before/after sliders, Three.js `.glb` viewer (`AssetViewer`), FLIP asset grid, and keyboard hotkeys (`←` / `→` switch project, `Space` play/pause, `M` mute, `Esc` close)
 - **Work Archive (`/work`) & Canonical Case Studies (`/work/[slug]`)**
-  - Full indexed project table (`ECHOES OF KALYAZIN`, `THE LAST MECHANIC`, `FROST CORE`, `THE VISIT`, `RAMPAGE RALLY`, `STANLEY BOTTLE`) with cursor-tracking hover preview
+  - Full indexed project table (`INFINITE ORIGINALS`, `ECHOES OF KALYAZIN`, `THE LAST MECHANIC`, `FROST CORE`, `THE VISIT`, `RAMPAGE RALLY`, `STANLEY BOTTLE`) with cursor-tracking hover preview
   - Static deep links (`/work/[slug]`) with per-project Open Graph & Twitter Card metadata and History API synchronization
 - **About (`/about`)**
   - Biography, primary & expanding 3D stack, downloadable EN/RU CV PDFs, and social links

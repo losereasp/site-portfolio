@@ -15,6 +15,8 @@ export interface Project {
   heroImage: string;
   hoverVideo?: string;
   showcaseVideo?: string;
+  /** Hide the decorative HUD text over the showcase video (light or typographic films). Sound control stays. */
+  cleanShowcase?: boolean;
   breakdownVideo?: string;
   beforeImage?: string;
   afterImage?: string;
@@ -28,6 +30,7 @@ export interface Project {
 }
 
 export const PROJECT_ORDER = [
+  "infinite-originals",
   "echoes-of-kalyazin",
   "last-mechanic",
   "frost-core",
@@ -39,12 +42,13 @@ export const PROJECT_ORDER = [
 export type ProjectSlug = (typeof PROJECT_ORDER)[number];
 
 export const PROJECT_METADATA: Record<ProjectSlug, { index: string; year: string }> = {
-  "echoes-of-kalyazin": { index: "01", year: "2026" },
-  "last-mechanic": { index: "02", year: "2026" },
-  "frost-core": { index: "03", year: "2026" },
-  "the-visit": { index: "04", year: "2026" },
-  "rampage-rally": { index: "05", year: "2025" },
-  "stanley-bottle": { index: "06", year: "2024" },
+  "infinite-originals": { index: "01", year: "2027" },
+  "echoes-of-kalyazin": { index: "02", year: "2026" },
+  "last-mechanic": { index: "03", year: "2026" },
+  "frost-core": { index: "04", year: "2026" },
+  "the-visit": { index: "05", year: "2026" },
+  "rampage-rally": { index: "06", year: "2025" },
+  "stanley-bottle": { index: "07", year: "2024" },
 };
 
 export const PROJECTS_DATA: Record<ProjectSlug, Project> = {
@@ -69,6 +73,29 @@ export const PROJECTS_DATA: Record<ProjectSlug, Project> = {
       "/kalyazin_houdini_graph.webp",
       "/kalyazin_nuke_graph.webp",
       "/kalyazin_reference.webp"
+    ]
+  },
+  "infinite-originals": {
+    title: "INFINITE ORIGINALS",
+    category: "MOTION DESIGN",
+    categoryEn: "MOTION DESIGN",
+    categoryRu: "МОУШН-ДИЗАЙН",
+    roleEn: "Solo // Direction, Design, Animation",
+    roleRu: "Соло // Режиссура, Дизайн, Анимация",
+    description: "One flower was drawn on paper, and the others came out of it. Which one is the copy and which is the original is no longer clear. The voices come from David Bowie's 1999 interview on BBC Newsnight. The irony is that AI was also used in making this film about AI: for the music, some of the images and some of the sounds. The chrome flower was made in Cinema 4D and Redshift, the rest was built in After Effects.",
+    descriptionEn: "One flower was drawn on paper, and the others came out of it. Which one is the copy and which is the original is no longer clear. The voices come from David Bowie's 1999 interview on BBC Newsnight. The irony is that AI was also used in making this film about AI: for the music, some of the images and some of the sounds. The chrome flower was made in Cinema 4D and Redshift, the rest was built in After Effects.",
+    descriptionRu: "Один цветок нарисовали на бумаге, остальные появились из него. Где тут копия, а где оригинал, уже не понять. Голоса взяты из интервью Дэвида Боуи программе BBC Newsnight 1999 года. Ирония в том, что ролик про нейронки сделан с применением нейронок: это музыка, некоторые картинки и некоторые звуки. Хромовый цветок сделан в Cinema 4D и Redshift, остальное собрано в After Effects.",
+    software: ["After Effects", "Cinema 4D", "Redshift"],
+    heroImage: "/infinite_hero.webp",
+    hoverVideo: "/infinite_hover.mp4",
+    showcaseVideo: "/infinite_showcase.mp4",
+    cleanShowcase: true,
+    storyboardImage: "/infinite_storyboard.webp",
+    assets: [
+      "/infinite_shot_one_versions.mp4",
+      "/infinite_shot_two_viewport.mp4",
+      "/infinite_passes.webp",
+      "/infinite_unused.webp"
     ]
   },
   "last-mechanic": {
